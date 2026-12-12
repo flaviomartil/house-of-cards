@@ -1,0 +1,13 @@
+{
+  "name": "house-of-cards",
+  "version": "1.0.0",
+  "description": "Find the one card holding everything up. Neurosymbolic fault-tree, minimal cut-set, and false-redundancy auditor.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "license": "MIT",
+  "skills": [
+    "./skills/cards",
+    "./skills/house-of-cards"
+  ]
+}

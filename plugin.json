@@ -1,0 +1,29 @@
+{
+  "name": "house-of-cards",
+  "version": "1.0.0",
+  "description": "Find the one card holding everything up. Neurosymbolic fault-tree, minimal cut-set, and false-redundancy auditor for service topologies.",
+  "author": {
+    "name": "Himanshu Tripathi",
+    "url": "https://github.com/himanshu5trpth"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/himanshu5trpth/house-of-cards",
+  "repository": "https://github.com/himanshu5trpth/house-of-cards",
+  "keywords": [
+    "neurosymbolic-ai",
+    "fault-tree-analysis",
+    "reliability-engineering",
+    "cut-sets",
+    "mcp"
+  ],
+  "skills": [
+    "./skills/cards",
+    "./skills/house-of-cards"
+  ],
+  "mcpServers": {
+    "house-of-cards": {
+      "command": "python",
+      "args": ["-m", "house_of_cards.cli", "mcp"]
+    }
+  }
+}

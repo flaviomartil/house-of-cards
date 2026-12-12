@@ -1,0 +1,66 @@
+name: token-mesh-ha-cluster
+top_events:
+  - api-gateway
+nodes:
+  - id: api-gateway
+    kind: gateway
+    replicas: 1
+    quorum_k: 1
+    depends_on: [auth-quorum, billing-api]
+    substrates: [region:us-east-1a]
+    critical: true
+  - id: auth-quorum
+    kind: quorum
+    replicas: 3
+    quorum_k: 2
+    quorum_members: [auth-worker-1, auth-worker-2, auth-worker-3]
+    nominal_ha: true
+  - id: auth-worker-1
+    kind: replica
+    depends_on: [session-store]
+    substrates: [cache:token-signing, db:primary-pool, region:us-east-1a]
+  - id: auth-worker-2
+    kind: replica
+    depends_on: [session-store]
+    substrates: [cache:token-signing, db:primary-pool, region:us-east-1a]
+  - id: auth-worker-3
+    kind: replica
+    depends_on: [session-store]
+    substrates: [cache:token-signing, db:primary-pool, region:us-east-1a]
+  - id: session-store
+    kind: database
+    replicas: 2
+    quorum_k: 1
+    quorum_members: [pg-primary, pg-standby]
+    nominal_ha: true
+  - id: pg-primary
+    kind: database
+    substrates: [db:primary-pool, region:us-east-1a]
+  - id: pg-standby
+    kind: database
+    substrates: [db:primary-pool, region:us-east-1a]
+  - id: billing-api
+    kind: service
+    replicas: 2
+    quorum_k: 1
+    quorum_members: [billing-1, billing-2]
+    nominal_ha: true
+  - id: billing-1
+    kind: replica
+    substrates: [region:us-east-1a]
+  - id: billing-2
+    kind: replica
+    substrates: [region:us-east-1b]
+substrates:
+  - id: cache:token-signing
+    kind: cache
+    description: Single Redis token-signing cache shared by all 3 auth workers
+  - id: db:primary-pool
+    kind: database
+    description: Shared PgBouncer connection pool saturation point
+  - id: region:us-east-1a
+    kind: region
+    description: Single availability zone us-east-1a
+  - id: region:us-east-1b
+    kind: region
+    description: Secondary availability zone us-east-1b

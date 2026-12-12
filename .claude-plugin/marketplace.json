@@ -1,0 +1,13 @@
+{
+  "name": "house-of-cards-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "plugins": [
+    {
+      "name": "house-of-cards",
+      "source": "./",
+      "description": "Neurosymbolic fault-tree, minimal cut-set, and false-redundancy auditor for service topologies."
+    }
+  ]
+}

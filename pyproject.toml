@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "house-of-cards"
+version = "1.0.0"
+description = "Find the one card holding everything up. Neurosymbolic fault-tree, minimal cut-set, and false-redundancy auditor for service topologies."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Himanshu Tripathi", email = "himanshu@example.com"},
+]
+keywords = [
+    "neurosymbolic-ai",
+    "fault-tree-analysis",
+    "reliability-engineering",
+    "cut-sets",
+    "mcp",
+    "json-ld",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+    "Topic :: System :: Systems Administration",
+]
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+cards = "house_of_cards.cli:main"
+house-of-cards = "house_of_cards.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

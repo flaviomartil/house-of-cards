@@ -1,0 +1,17 @@
+{
+  "name": "house-of-cards-antigravity",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "plugins": [
+    {
+      "name": "house-of-cards",
+      "source": "./",
+      "description": "Find the one card holding everything up. Minimal cut-set and false-redundancy auditor.",
+      "skills": [
+        "./skills/cards",
+        "./skills/house-of-cards"
+      ]
+    }
+  ]
+}

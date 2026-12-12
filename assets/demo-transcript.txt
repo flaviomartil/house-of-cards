@@ -1,0 +1,57 @@
+$ cards --no-color doctor
+[HOUSE OF CARDS] Doctor Check: ALL SYSTEMS NOMINAL (v1.0.0)
+  Python      : 3.11.18
+  Demo Deck   : 13 cards, min cut order=1, false redundancies caught=8
+  Policy      : read-only default = True
+
+$ cards --no-color demo
+[HOUSE OF CARDS] Fault-Tree & Blast-Radius Audit :: token-mesh-ha-cluster
+Tagline: Find the one card holding everything up.
+
+1. Load-Bearing Cards (Kleene 3-Valued Fixed Point)
+   Nodes: 13 | Substrates: 4 | Top Events: api-gateway
+   - substrate:region:us-east-1a  blast= 76.9%  top_down=['api-gateway']
+   - substrate:db:primary-pool    blast= 61.5%  top_down=['api-gateway']
+   - node:session-store           blast= 46.1%  top_down=['api-gateway']
+   - substrate:cache:token-signing blast= 38.5%  top_down=['api-gateway']
+   - node:auth-quorum             blast= 15.4%  top_down=['api-gateway']
+   - node:billing-api             blast= 15.4%  top_down=['api-gateway']
+
+2. Minimal Cut Sets (MOCUS Prime Implicants)
+   Min Cut Order: 1 | Rank-1 Cuts: 3 -> JOKER ALERT: 1-card collapse!
+   - [order 1] substrate:region:us-east-1a                blast=76.9%
+   - [order 1] substrate:db:primary-pool                  blast=61.5%
+   - [order 1] substrate:cache:token-signing              blast=38.5%
+   - [order 2] node:pg-primary & node:pg-standby          blast=61.5%
+   - [order 2] node:billing-1 & substrate:region:us-east-1b blast=38.5%
+   - [order 2] node:api-gw-1 & substrate:region:us-east-1b blast=30.8%
+   - [order 2] node:auth-worker-1 & node:auth-worker-2    blast=30.8%
+   - [order 2] node:auth-worker-1 & node:auth-worker-3    blast=30.8%
+
+   False Redundancy Flags (8):
+   ! Service 'api-gateway' claims 1-of-2 redundancy, but collapses in 1 cut via 'substrate:region:us-east-1a'.
+   ! Service 'api-gateway' claims 1-of-2 redundancy, but collapses in 1 cut via 'substrate:db:primary-pool'.
+   ! Service 'api-gateway' claims 1-of-2 redundancy, but collapses in 1 cut via 'substrate:cache:token-signing'.
+   ! Service 'auth-quorum' claims 2-of-3 redundancy, but collapses in 1 cut via 'substrate:region:us-east-1a'.
+   ! Service 'auth-quorum' claims 2-of-3 redundancy, but collapses in 1 cut via 'substrate:db:primary-pool'.
+   ! Service 'auth-quorum' claims 2-of-3 redundancy, but collapses in 1 cut via 'substrate:cache:token-signing'.
+   ! Service 'session-store' claims 1-of-2 redundancy, but collapses in 1 cut via 'substrate:region:us-east-1a'.
+   ! Service 'session-store' claims 1-of-2 redundancy, but collapses in 1 cut via 'substrate:db:primary-pool'.
+
+3. Collapse Replay (Shock: substrate:region:us-east-1a)
+   t=0  failed=['api-gw-1', 'auth-worker-1', 'auth-worker-2', 'auth-worker-3', 'billing-1', 'pg-primary', 'pg-standby']  cumulative=53.9%
+   t=1  failed=['auth-quorum', 'session-store']  cumulative=69.2%
+   t=2  failed=['api-gateway']  cumulative=76.9%
+   Top Events Collapsed: ['api-gateway']
+
+4. Fortify (Ranked Structural Mitigations)
+   #1 [split-all-rank1-substrates] substrate:region:us-east-1a,substrate:db:primary-pool,substrate:cache:token-signing | order 1->2 | cost=9 | score=3.22
+       Decouple all 3 rank-1 shared substrates (region:us-east-1a, db:primary-pool, cache:token-signing).
+   #2 [split-substrate] substrate:cache:token-signing | order 1->1 | cost=3 | score=2.00
+       Shard/decouple shared substrate 'cache:token-signing' across 3 members.
+   #3 [split-substrate] substrate:db:primary-pool | order 1->1 | cost=5 | score=1.20
+       Shard/decouple shared substrate 'db:primary-pool' across 5 members.
+   #4 [split-substrate] substrate:region:us-east-1a | order 1->1 | cost=5 | score=1.20
+       Shard/decouple shared substrate 'region:us-east-1a' across 7 members.
+   #5 [split-substrate] substrate:region:us-east-1b | order 1->1 | cost=5 | score=0.20
+       Shard/decouple shared substrate 'region:us-east-1b' across 2 members.
